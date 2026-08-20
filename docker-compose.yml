@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  email-sequences-api:
+    build: .
+    container_name: email-sequences-api
+    ports:
+      - "8096:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./output:/app/output
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  email-sequences-dashboard:
+    image: nginx:alpine
+    container_name: email-sequences-dashboard
+    ports:
+      - "8097:80"
+    volumes:
+      - ./src/dashboard/public:/usr/share/nginx/html
+    restart: unless-stopped

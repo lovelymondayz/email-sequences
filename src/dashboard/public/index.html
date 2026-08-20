@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Sequences Dashboard</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+.container{max-width:1400px;margin:0 auto;padding:20px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;padding-bottom:20px;border-bottom:1px solid #1e293b}
+.header h1{font-size:24px;color:#f8fafc}
+.section{background:#1e293b;border-radius:12px;padding:24px;margin-bottom:20px}
+.section h2{font-size:18px;margin-bottom:16px;color:#f1f5f9}
+.form-row{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.form-group{flex:1;min-width:200px}
+.form-group label{display:block;font-size:13px;color:#94a3b8;margin-bottom:6px}
+.form-group input,.form-group textarea{width:100%;padding:10px 14px;background:#0f172a;border:1px solid #334155;border-radius:6px;color:#e2e8f0;font-size:14px}
+.btn{padding:10px 20px;border:none;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer}
+.btn-primary{background:#3b82f6;color:white}
+.btn-secondary{background:#334155;color:#e2e8f0}
+.email-card{background:#0f172a;padding:16px;border-radius:8px;margin-bottom:12px;border-left:4px solid #3b82f6}
+.email-card .subject{font-weight:bold;color:#f8fafc;margin-bottom:8px}
+.email-card .body{color:#94a3b8;font-size:13px;white-space:pre-wrap}
+.email-card .day{font-size:12px;color:#60a5fa;margin-bottom:8px}
+.empty{text-align:center;padding:60px;color:#64748b}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState}=React;
+const API=window.location.origin.replace(':8097',':8096');
+function App(){
+  const[form,setForm]=useState({name:'',company:'',role:''});
+  const[seq,setSeq]=useState(null);
+  const create=async()=>{
+    if(!form.name.trim())return;
+    const r=await fetch(`${API}/sequences`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(form)});
+    const d=await r.json();setSeq(d);
+  };
+  return(
+    <div className="container">
+      <div className="header"><h1>📧 Email Sequences</h1></div>
+      <div className="section">
+        <h2>Create Sequence</h2>
+        <div className="form-row">
+          <div className="form-group"><label>Sequence Name</label><input value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></div>
+          <div className="form-group"><label>Target Company</label><input value={form.company} onChange={e=>setForm({...form,company:e.target.value})}/></div>
+          <div className="form-group"><label>Target Role</label><input value={form.role} onChange={e=>setForm({...form,role:e.target.value})}/></div>
+        </div>
+        <button className="btn btn-primary" onClick={create}>Generate Sequence</button>
+      </div>
+      {seq && seq.emails && (
+        <div className="section">
+          <h2>Generated Sequence — {seq.name}</h2>
+          {seq.emails.map((e,i)=>(
+            <div key={i} className="email-card">
+              <div className="day">Day {e.day} — {e.subject}</div>
+              <div className="subject">{e.subject}</div>
+              <div className="body">{e.body}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
