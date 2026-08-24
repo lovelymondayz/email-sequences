@@ -5,7 +5,7 @@ services:
     build: .
     container_name: email-sequences-api
     ports:
-      - "8096:8000"
+      - "8097:8000"
     env_file:
       - .env
     volumes:
@@ -22,7 +22,7 @@ services:
     image: nginx:alpine
     container_name: email-sequences-dashboard
     ports:
-      - "8097:80"
+      - "8098:80"
     volumes:
       - ./src/dashboard/public:/usr/share/nginx/html
     restart: unless-stopped
