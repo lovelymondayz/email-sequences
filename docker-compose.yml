@@ -2,7 +2,9 @@ version: "3.8"
 
 services:
   email-sequences-api:
-    build: .
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     container_name: email-sequences-api
     ports:
       - "8097:8000"
